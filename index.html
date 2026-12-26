@@ -17,8 +17,8 @@
   --paper:#fffdf9;
   --cream:#fdf5ec;
   --ink:#4a3a34;
-  --ink-soft:#8a766c;
-  --pink:#f6c9d4; --pink-deep:#ec9fb0; --pink-ink:#b85d76;
+  --ink-soft:#7a675d;
+  --pink:#f6c9d4; --pink-deep:#ec9fb0; --pink-ink:#a84c66; --pink-title:#c4607c;
   --lav:#d9cef2; --lav-deep:#b9a8ea; --lav-ink:#7a64b0;
   --mint:#cae9d8; --mint-deep:#8fcfa8;
   --peach:#f8d3b6; --peach-deep:#eab78a;
@@ -58,7 +58,7 @@ body::before{
 .title-tag{
   font-family:'Quicksand',sans-serif;font-weight:600;
   font-size:12px;letter-spacing:7px;text-transform:uppercase;
-  color:var(--pink-deep);margin-bottom:1.5rem;
+  color:var(--pink-ink);margin-bottom:1.5rem;
   opacity:0;animation:floatUp .9s .2s forwards;
 }
 #title-cat{
@@ -71,7 +71,7 @@ body::before{
   line-height:.95;letter-spacing:-1.5px;margin-bottom:.6rem;
   opacity:0;animation:floatUp .9s .6s forwards;
 }
-.title-main em{color:var(--pink-deep);font-style:italic;}
+.title-main em{color:var(--pink-title);font-style:italic;}
 .title-sub{
   font-family:'Quicksand',sans-serif;font-weight:500;
   font-size:clamp(14px,2.5vw,17px);letter-spacing:2px;
@@ -96,6 +96,10 @@ body::before{
  
 /* ════════ NOVELA VISUAL ════════ */
 #vn{
+  /* medidas compartidas: alto del marco, línea del piso y alto de Miki */
+  --vnh:calc(min(840px,96vw)*.75);
+  --feet:max(calc(var(--vnh)*.24),148px);
+  --cat-h:calc(var(--vnh)*.47);
   display:none;position:relative;z-index:10;
   width:min(840px,96vw);
   aspect-ratio:4/3;
@@ -114,7 +118,7 @@ body::before{
 #bg-layer{position:absolute;inset:0;transition:opacity .55s ease;overflow:hidden;}
 #bg-layer svg{
   position:absolute;left:50%;top:50%;display:block;
-  transform:translate(-50%,-50%) translateX(var(--pan,0px));
+  transform:translate(-50%,-50%) translate(var(--pan,0px),var(--panY,0px));
   transition:transform .35s ease;
 }
 #bg-layer.panning svg{transition:none;}
@@ -143,18 +147,31 @@ body::before{
 }
  
 #char-layer{
-  position:absolute;inset:0;z-index:2;
+  position:absolute;left:0;right:0;top:0;bottom:var(--feet);z-index:2;
   display:flex;align-items:flex-end;justify-content:center;
-  padding-bottom:30%;
   pointer-events:none;
   transition:transform .5s cubic-bezier(.2,.8,.3,1), opacity .45s ease;
 }
-#char-layer svg{
-  height:62%;width:auto;max-height:430px;
-  filter:drop-shadow(0 14px 22px rgba(120,90,80,.18));
-  animation:bob 3.6s ease-in-out infinite;
-}
-#char-layer.pop svg{animation:bob 3.6s ease-in-out infinite, popIn .42s cubic-bezier(.3,1.5,.5,1);}
+#char-layer svg{height:var(--cat-h);width:auto;overflow:visible;transform-origin:50% 100%;}
+#char-layer.pop svg{animation:popIn .42s cubic-bezier(.3,1.5,.5,1);}
+#vn.night #char-layer svg{filter:brightness(.93) saturate(.96) hue-rotate(-6deg);}
+
+/* ── idle animation: Miki respira, parpadea y mueve la cola ── */
+.m-shadow{fill:#5a4038;opacity:.26;transform-origin:110px 283px;}
+#vn.night .m-shadow{fill:#17123a;opacity:.45;}
+.m-body{transform-origin:110px 286px;animation:breathe 3.2s ease-in-out infinite;}
+.m-tail{transform-origin:172px 214px;animation:tailSway 3.8s ease-in-out infinite;}
+.m-lids{opacity:0;animation:blink 4.4s linear infinite;}
+.e-sleep .m-body{animation-duration:5s;}
+.e-sleep .m-tail{animation-duration:7s;}
+.p-dance .m-body{animation:groove 1.0714s ease-in-out infinite;}   /* 2 pulsos a 112 BPM */
+.p-dance .m-shadow{animation:grooveShadow 1.0714s ease-in-out infinite;}
+@keyframes breathe{50%{transform:scale(1.012,.978);}}
+@keyframes tailSway{0%,100%{transform:rotate(-3deg);}50%{transform:rotate(7deg);}}
+@keyframes blink{0%,92.9%,97.1%,100%{opacity:0;}93%,97%{opacity:1;}}
+@keyframes groove{0%,50%,100%{transform:scale(1.04,.95);}25%{transform:translateY(-9px) rotate(-3deg);}75%{transform:translateY(-9px) rotate(3deg);}}
+@keyframes grooveShadow{0%,50%,100%{transform:scale(1.06);}25%,75%{transform:scale(.86);}}
+@media (prefers-reduced-motion:reduce){.m-body,.m-tail,.m-lids,.p-dance .m-body,.p-dance .m-shadow{animation:none;}}
 #char-layer.hide{opacity:0;transform:translateY(30px);}
  
 /* SFX manhwa */
@@ -180,13 +197,13 @@ body::before{
   color:var(--pink-ink);
   box-shadow:0 10px 26px rgba(236,159,176,.3);
   opacity:0;transition:all .5s cubic-bezier(.3,1.4,.5,1);
-  z-index:30;white-space:nowrap;
+  z-index:31;width:max-content;max-width:calc(100% - 24px);text-align:center;line-height:1.3;
 }
 #toast.show{transform:translate(-50%,0);opacity:1;}
  
 /* caja de diálogo */
 #dialogue{
-  position:absolute;left:14px;right:14px;bottom:14px;
+  position:absolute;z-index:5;left:14px;right:14px;bottom:14px;
   background:rgba(255,253,249,.97);
   border-radius:20px;
   padding:18px 24px 22px;
@@ -222,7 +239,7 @@ body::before{
  
 /* opciones */
 #choices{
-  position:absolute;left:0;right:0;bottom:150px;
+  position:absolute;left:0;right:0;bottom:min(calc(var(--feet) + var(--cat-h) + 12px), calc(100% - 118px));
   display:flex;flex-direction:column;gap:10px;align-items:center;
   padding:0 30px;z-index:25;
   opacity:0;pointer-events:none;transition:opacity .4s;
@@ -329,7 +346,7 @@ body::before{
 @keyframes rtHit{0%{transform:scale(1);}45%{transform:scale(1.45);opacity:1;}100%{transform:scale(.2);opacity:0;}}
 @keyframes rtMiss{to{transform:translate(-50%,-30%) scale(.75);opacity:0;filter:grayscale(1);}}
 @keyframes rtPopUp{0%{opacity:0;transform:translate(-50%,-40%) scale(.6);}25%{opacity:1;transform:translate(-50%,-70%) scale(1.1);}100%{opacity:0;transform:translate(-50%,-130%) scale(1);}}
- 
+
 /* ════════ SECRETOS, HUELLITAS Y DIARIO ════════ */
 .egg-hit{
   animation:eggWiggle .7s ease;
@@ -374,7 +391,7 @@ body::before{
   margin-bottom:1rem;padding-left:14px;
   border-left:3px solid var(--peach);
 }
-.d-entry b{font-family:'Baloo 2',cursive;color:var(--pink-deep);font-weight:700;}
+.d-entry b{font-family:'Baloo 2',cursive;color:var(--pink-ink);font-weight:700;}
 .d-hint{
   font-family:'Cormorant Garamond',serif;font-style:italic;
   font-size:15px;color:var(--ink-soft);margin-bottom:1.1rem;
@@ -392,7 +409,7 @@ body::before{
   text-decoration:underline dotted;cursor:pointer;opacity:.75;
 }
 .d-reset:hover{opacity:1;color:var(--pink-ink);}
- 
+
 /* ════════ FINAL ════════ */
 #finale{
   display:none;position:relative;z-index:10;
@@ -401,12 +418,12 @@ body::before{
   padding:3rem 1.5rem 4rem;text-align:center;
 }
 .fin-tag{font-family:'Quicksand',sans-serif;font-weight:600;font-size:12px;
-  letter-spacing:6px;text-transform:uppercase;color:var(--pink-deep);
+  letter-spacing:6px;text-transform:uppercase;color:var(--pink-ink);
   margin-bottom:1rem;opacity:0;animation:floatUp .8s .2s forwards;}
 .fin-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;
   font-size:clamp(34px,7vw,62px);color:var(--ink);line-height:1;
   margin-bottom:.4rem;opacity:0;animation:floatUp .8s .4s forwards;}
-.fin-title em{color:var(--pink-deep);}
+.fin-title em{color:var(--pink-title);}
 .fin-sub{font-family:'Quicksand',sans-serif;font-weight:500;font-size:13px;
   letter-spacing:2px;color:var(--ink-soft);margin-bottom:2rem;
   opacity:0;animation:floatUp .8s .6s forwards;}
@@ -423,21 +440,21 @@ body::before{
 }
 .letter::before{content:'✦';position:absolute;top:18px;right:24px;color:var(--pink);font-size:22px;}
 .letter h3{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;
-  font-size:24px;color:var(--pink-deep);margin-bottom:1rem;}
+  font-size:24px;color:var(--pink-ink);margin-bottom:1rem;}
 .letter p{font-family:'Quicksand',sans-serif;font-weight:500;
   font-size:15.5px;line-height:1.85;color:var(--ink);margin-bottom:1rem;}
 .letter .msg{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;
   color:var(--ink);line-height:1.7;
   border-left:3px solid var(--pink);padding-left:16px;margin:1.2rem 0;}
 .letter .firma{font-family:'Cormorant Garamond',serif;font-style:italic;
-  font-size:19px;color:var(--pink-deep);margin-top:.6rem;margin-bottom:0;}
+  font-size:19px;color:var(--pink-ink);margin-top:.6rem;margin-bottom:0;}
 .fin-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
   max-width:560px;width:100%;margin-top:1.4rem;
   opacity:0;animation:floatUp .8s 1.2s forwards;}
 .fstat{background:var(--paper);border:1.5px solid var(--pink);border-radius:16px;
   padding:.9rem .4rem;}
 .fstat-n{font-family:'Baloo 2',cursive;font-weight:800;font-size:clamp(18px,4vw,26px);
-  color:var(--pink-deep);line-height:1;}
+  color:var(--pink-ink);line-height:1;}
 .fstat-l{font-family:'Quicksand',sans-serif;font-weight:600;font-size:10px;
   letter-spacing:.5px;text-transform:uppercase;color:var(--ink-soft);margin-top:5px;}
 .fin-btns{display:flex;gap:12px;margin-top:1.8rem;flex-wrap:wrap;justify-content:center;
@@ -480,9 +497,13 @@ body::before{
   }
   #vignette{border-radius:20px;}
  
-  /* Miki más arriba para no chocar con la caja de diálogo */
-  #char-layer{align-items:center;padding-bottom:30%;}
-  #char-layer svg{height:min(46vh,360px);max-height:none;}
+  /* Miki de pie justo encima de la caja de diálogo */
+  #vn{
+    --vnh:max(520px,calc(100vh - 12px));
+    --feet:max(calc(var(--vnh)*.2),176px);
+    --cat-h:min(calc(var(--vnh)*.44),360px);
+  }
+  @supports (height:100dvh){#vn{--vnh:max(520px,calc(100dvh - 12px));}}
  
   /* caja de diálogo más cómoda y legible */
   #dialogue{
@@ -496,10 +517,9 @@ body::before{
   #advance{font-size:20px;right:18px;bottom:12px;}
  
   /* botones de decisión grandes para el dedo */
-  #choices{bottom:auto;top:50%;transform:translateY(-50%);gap:14px;padding:0 22px;}
-  #choices.show{transform:translateY(-50%);}
+  #choices{gap:10px;padding:0 22px;}
   .choice-btn{
-    min-width:88%;font-size:16px;padding:17px 22px;border-radius:18px;
+    min-width:88%;font-size:16px;padding:14px 22px;border-radius:18px;
   }
   .end-btn{font-size:15px;padding:13px 26px;}
   #endbtn-wrap{right:16px;bottom:20px;}
@@ -510,7 +530,7 @@ body::before{
   #sound-toggle{width:40px;height:40px;font-size:17px;top:10px;right:12px;}
  
   #toast{font-size:14px;padding:10px 20px;top:14px;}
- 
+
   /* objetivos del ritmo más grandes para el dedo */
   .rt{width:96px;height:96px;}
   #rt-count{top:58px;font-size:16px;}
@@ -530,8 +550,22 @@ body::before{
  
 /* pantallas muy bajas (teléfono en horizontal) */
 @media (max-height:480px) and (max-width:900px){
-  #vn{height:calc(100dvh - 8px);min-height:300px;}
-  #char-layer svg{height:min(42vh,240px);}
+  #vn{
+    aspect-ratio:auto;height:calc(100dvh - 8px);min-height:300px;margin:4px auto;
+    --vnh:max(300px,calc(100dvh - 8px));
+    --feet:132px;
+    --cat-h:calc(var(--vnh) - 132px - 34px);
+  }
+  /* las opciones van al lado de Miki: arriba no caben */
+  #choices{left:auto;right:10px;bottom:142px;width:38%;padding:0;align-items:stretch;}
+  .choice-btn{min-width:0;padding:12px 14px;}
+  #title-screen{padding:1rem;}
+  #title-cat > div{width:92px !important;}
+  .title-main{font-size:44px;}
+  .title-tag{margin-bottom:.6rem;}
+  .title-sub{margin-bottom:1rem;}
+  .title-hint{margin-top:.8rem;}
+  #nametag.hidden{display:none;}
   #dialogue{min-height:96px;padding:10px 16px 20px;}
 }
 </style>
@@ -613,7 +647,7 @@ body::before{
   </div>
   <p class="fin-sign">— hecho con cariño por Ángel, para Alison</p>
 </div>
- 
+
 <!-- ═══ DIARIO DE MIKI ═══ -->
 <div id="diary" onclick="closeDiary(event)">
   <div class="diary-card" onclick="event.stopPropagation()">
@@ -667,6 +701,13 @@ function blush(big){
          '<ellipse cx="158" cy="98" rx="'+rx+'" ry="6.5" fill="#f5a4b6" opacity="'+op+'"/>';
 }
  
+/* brillo de estrella centrado en (x,y) */
+function eyeStar(x,y){ return '<path d="M'+x+' '+(y-6)+' l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6 z" fill="#fff"/>'; }
+/* párpados: solo para expresiones con los ojos abiertos */
+const OPEN_EYES = ['neutral','excited','surprised','thinking'];
+const LIDS = '<g class="m-lids"><ellipse cx="84" cy="80" rx="14.5" ry="17.5" fill="#f0a868"/><ellipse cx="136" cy="80" rx="14.5" ry="17.5" fill="#eda566"/>'+
+  '<path d="M73 82 Q84 90 95 82 M125 82 Q136 90 147 82" stroke="#3f312b" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+
 const FACES = {
   sleep:
     '<path d="M73 81 Q84 89 95 81" stroke="#3f312b" stroke-width="4" fill="none" stroke-linecap="round"/>'+
@@ -689,7 +730,7 @@ const FACES = {
     blush(false)+WHISK,
   excited:
     eyesRound(true)+
-    '<path d="M84 70 l2 4 4 0 -3 3 1 4 -4 -2 -4 2 1 -4 -3 -3 4 0 z" fill="#fff" transform="translate(-2,-2) scale(.9)"/>'+
+    eyeStar(79,86)+eyeStar(131,86)+
     NOSE+
     '<path d="M91 104 Q110 130 129 104 Q119 112 110 112 Q101 112 91 104 Z" fill="#fff" stroke="#7a4a3a" stroke-width="2.4" stroke-linejoin="round"/>'+
     '<path d="M101 110 Q110 116 119 110 Q110 114 101 110 Z" fill="#f29bb0"/>'+
@@ -724,11 +765,14 @@ const FACES = {
 function miki(expr, opts){
   opts = opts || {};
   const acc = opts.acc, pose = opts.pose;
-  let s = '<svg viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg">';
+  let s = '<svg class="miki e-'+expr+(pose?' p-'+pose:'')+'" viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg">';
+  /* contact shadow: fuera de .m-body para que se quede pegada al piso */
+  if(opts.interactive !== false) s += '<ellipse class="m-shadow" cx="112" cy="283" rx="78" ry="10"/>';
+  s += '<g class="m-body"><g class="m-tail">';
  
   /* cola */
   s += '<path d="M170 224 C 208 214, 212 158, 182 148 C 162 142, 156 170, 172 178 C 184 184, 182 204, 168 208 Z" fill="#f0a868"/>';
-  s += '<path d="M178 156 C 196 162, 196 192, 182 200" fill="none" stroke="#e08c45" stroke-width="2.5" opacity=".35"/>';
+  s += '<path d="M178 156 C 196 162, 196 192, 182 200" fill="none" stroke="#e08c45" stroke-width="2.5" opacity=".35"/></g>';
  
   /* cuerpo */
   s += '<ellipse cx="110" cy="204" rx="66" ry="76" fill="#f0a868"/>';
@@ -778,7 +822,7 @@ function miki(expr, opts){
   s += '<circle cx="110" cy="155" r=".7" fill="#cfe3f5"/>';
  
   /* cara */
-  s += '<g class="face">'+(FACES[expr]||FACES.neutral)+'</g>';
+  s += '<g class="face">'+(FACES[expr]||FACES.neutral)+(OPEN_EYES.includes(expr)?LIDS:'')+'</g>';
   /* secreto: tocar la nariz de Miki */
   if(opts.interactive !== false)
     s += '<circle cx="110" cy="99" r="20" fill="transparent" style="pointer-events:auto;cursor:pointer" onpointerup="mikiNose(event)"/>';
@@ -839,7 +883,7 @@ function miki(expr, opts){
       '</g>';
   }
  
-  s += '</svg>';
+  s += '</g></svg>';
   return s;
 }
  
@@ -860,6 +904,16 @@ function sparkleField(n, color){
   return s;
 }
  
+/* ambient lighting: de noche un velo índigo oscurece el cuarto entero,
+   deja un hueco en las ventanas y suma encima las luces propias de cada lugar */
+function nightWash(hole, lights, op){
+  if(!NIGHT) return '';
+  return '<defs><mask id="nwm"><rect width="800" height="600" fill="#fff"/>'+hole+'</mask>'+
+    '<radialGradient id="nwarm"><stop offset="0" stop-color="#ffd79a" stop-opacity=".62"/><stop offset="1" stop-color="#ffd79a" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="ncool"><stop offset="0" stop-color="#d9cef2" stop-opacity=".6"/><stop offset="1" stop-color="#d9cef2" stop-opacity="0"/></radialGradient></defs>'+
+    '<g pointer-events="none"><rect width="800" height="600" fill="#33268a" opacity="'+(op||.42)+'" mask="url(#nwm)"/>'+lights+'</g>';
+}
+
 const SCENES = {
   bedroom: function(){
     return '<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
@@ -872,8 +926,8 @@ const SCENES = {
       (NIGHT?'<mask id="mmoon"><rect x="540" y="126" width="150" height="146" fill="#fff"/><circle cx="629" cy="183" r="33" fill="#000"/></mask>':'')+
       '</defs>'+
       '<rect width="800" height="600" fill="url(#bw)"/>'+
-      '<rect y="466" width="800" height="134" fill="#f3e0cc"/>'+
-      '<rect y="466" width="800" height="7" fill="#e7d0b8" opacity=".6"/>'+
+      '<rect y="430" width="800" height="170" fill="#f3e0cc"/>'+
+      '<rect y="430" width="800" height="7" fill="#e7d0b8" opacity=".6"/>'+
       /* ventana (en vertical se acerca al centro para que la luz se vea) */
       '<g'+(PORTRAIT?' transform="translate(-120 0)"':'')+'>'+
       '<rect x="466" y="64" width="278" height="306" rx="18" fill="#f1d9c0"/>'+
@@ -919,10 +973,10 @@ const SCENES = {
       '<ellipse cx="78" cy="436" rx="58" ry="24" fill="#fbe9f0"/>'+
       '<path d="M120 470 q60 -16 180 6 q-6 60 -16 90 l-180 0 q8 -50 16 -96 Z" fill="#cfe3f5" opacity=".7"/>'+
       /* planta */
-      '<rect x="360" y="486" width="56" height="50" rx="8" fill="#eab78a"/>'+
+      '<g transform="translate(165,-34)"><rect x="360" y="486" width="56" height="50" rx="8" fill="#eab78a"/>'+
       '<path d="M388 486 q-30 -46 -8 -78 q14 22 8 78" fill="#9fcfae"/>'+
       '<path d="M388 486 q26 -40 6 -70 q-12 20 -6 70" fill="#8fc6a0"/>'+
-      '<path d="M388 486 q2 -56 -22 -64 q8 30 22 64" fill="#aedabb"/>'+
+      '<path d="M388 486 q2 -56 -22 -64 q8 30 22 64" fill="#aedabb"/></g>'+
       /* reloj — secreto táctil */
       '<g class="egg" onpointerup="egg(event,this,\'clock\')" style="cursor:pointer">'+
       '<circle cx="248" cy="128" r="44" fill="#fffdf9" stroke="#e7d0b8" stroke-width="4"/>'+
@@ -930,6 +984,8 @@ const SCENES = {
       '<path d="M248 128 L248 100" stroke="#b85d76" stroke-width="3.5" stroke-linecap="round"/>'+
       '<path d="M248 128 L268 136" stroke="#b85d76" stroke-width="3" stroke-linecap="round"/>'+
       '</g>'+
+      nightWash('<rect x="'+(PORTRAIT?360:480)+'" y="78" width="250" height="278" rx="12" fill="#000"/>',
+        '<g'+(PORTRAIT?' transform="translate(-120 0)"':'')+'><polygon points="480,356 730,356 800,600 380,600" fill="#d9cef2" opacity=".2"/><circle cx="610" cy="196" r="170" fill="url(#ncool)"/></g>')+
       sparkleField(7,'#ec9fb0')+
       '</svg>';
   },
@@ -963,11 +1019,11 @@ const SCENES = {
       '<g><line x1="200" y1="0" x2="200" y2="64" stroke="#caa583" stroke-width="3"/><circle cx="200" cy="120" r="60" fill="url(#lampg)"/><path d="M178 50 h44 l-10 26 h-24 Z" fill="#eab78a"/></g>'+
       '<g><line x1="600" y1="0" x2="600" y2="44" stroke="#caa583" stroke-width="3"/><circle cx="600" cy="100" r="56" fill="url(#lampg)"/><path d="M580 30 h40 l-9 24 h-22 Z" fill="#f0a868"/></g>'+
       /* mostrador */
-      '<rect y="440" width="800" height="160" fill="#dcb98e"/>'+
-      '<rect y="440" width="800" height="14" fill="#caa078"/>'+
-      '<rect y="454" width="800" height="6" fill="#b88f63" opacity=".5"/>'+
+      '<rect y="428" width="800" height="172" fill="#dcb98e"/>'+
+      '<rect y="428" width="800" height="36" fill="#caa078"/>'+
+      '<rect y="464" width="800" height="6" fill="#b88f63" opacity=".5"/>'+
       /* taza grande sobre mostrador — secreto táctil */
-      '<g class="egg" onpointerup="egg(event,this,\'cup\')" style="cursor:pointer">'+
+      '<g transform="translate(135,4)"><g class="egg" onpointerup="egg(event,this,\'cup\')" style="cursor:pointer">'+
       '<ellipse cx="400" cy="438" rx="70" ry="14" fill="#caa078" opacity=".4"/>'+
       '<path d="M356 388 h88 l-9 50 q-2 8 -10 8 h-50 q-8 0 -10 -8 Z" fill="#fffdf9" stroke="#e0cdb8" stroke-width="2.5"/>'+
       '<ellipse cx="400" cy="390" rx="44" ry="9" fill="#c68a5a"/>'+
@@ -975,11 +1031,13 @@ const SCENES = {
       '<path d="M444 398 q22 3 22 22 q0 16 -18 18" fill="none" stroke="#e0cdb8" stroke-width="5"/>'+
       '<path d="M384 372 Q387 360 384 350" stroke="#e6d4c2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"><animate attributeName="opacity" values=".8;.2;.8" dur="2.2s" repeatCount="indefinite"/></path>'+
       '<path d="M416 372 Q419 360 416 350" stroke="#e6d4c2" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"><animate attributeName="opacity" values=".7;.15;.7" dur="2.6s" repeatCount="indefinite"/></path>'+
-      '</g>'+
+      '</g></g>'+
       /* bokeh */
       '<circle cx="120" cy="360" r="22" fill="#fbe2c4" opacity=".5"/>'+
       '<circle cx="700" cy="300" r="28" fill="#f6dcc0" opacity=".4"/>'+
       '<circle cx="660" cy="380" r="16" fill="#fbe2c4" opacity=".5"/>'+
+      nightWash('<rect x="52" y="92" width="156" height="196" rx="8" fill="#000"/>',
+        '<circle cx="200" cy="110" r="190" fill="url(#nwarm)"/><circle cx="600" cy="90" r="190" fill="url(#nwarm)"/><ellipse cx="400" cy="440" rx="330" ry="70" fill="url(#nwarm)" opacity=".7"/>', .36)+
       sparkleField(6,'#eab78a')+
       '</svg>';
   },
@@ -1007,7 +1065,7 @@ const SCENES = {
       '<radialGradient id="rg"><stop offset="0" stop-color="#ffeccb" stop-opacity=".85"/><stop offset="1" stop-color="#ffeccb" stop-opacity="0"/></radialGradient>'+
       '</defs>'+
       '<rect width="800" height="600" fill="url(#lw)"/>'+
-      '<rect y="470" width="800" height="130" fill="#ecd6bd"/>'+
+      '<rect y="430" width="800" height="170" fill="#ecd6bd"/>'+
       /* estantes */
       '<g>'+shelves+'</g>'+
       '<rect x="60" y="150" width="248" height="9" rx="3" fill="#caa078"/>'+
@@ -1039,6 +1097,8 @@ const SCENES = {
       '<rect x="120" y="430" width="48" height="42" rx="7" fill="#eab78a"/>'+
       '<path d="M144 430 q-26 -40 -6 -68 q12 20 6 68" fill="#9fcfae"/>'+
       '<path d="M144 430 q24 -36 4 -64 q-10 18 -4 64" fill="#8fc6a0"/>'+
+      nightWash('<rect x="366" y="70" width="68" height="100" rx="34" fill="#000"/>',
+        '<circle cx="400" cy="130" r="170" fill="url(#ncool)"/><circle cx="'+(PORTRAIT?278:165)+'" cy="'+(PORTRAIT?70:102)+'" r="130" fill="url(#ncool)"/><circle cx="680" cy="400" r="170" fill="url(#nwarm)"/>', .38)+
       sparkleField(8,'#b9a8ea')+
       '</svg>';
   },
@@ -1080,6 +1140,7 @@ const SCENES = {
       '<text x="120" y="200" font-family="\'Baloo 2\',cursive" font-size="34" fill="#b9a8ea" font-weight="800" opacity=".7">♪</text>'+
       '<text x="660" y="170" font-family="\'Baloo 2\',cursive" font-size="30" fill="#ec9fb0" font-weight="800" opacity=".7">♫</text>'+
       '<text x="240" y="150" font-family="\'Baloo 2\',cursive" font-size="24" fill="#8fcfa8" font-weight="800" opacity=".6">♩</text>'+
+      nightWash('', '<polygon points="180,0 80,430 280,430" fill="#f6c9d4" opacity=".26"/><polygon points="400,0 280,470 520,470" fill="#efe8ff" opacity=".32"/><polygon points="620,0 520,430 720,430" fill="#cae9d8" opacity=".26"/><ellipse cx="400" cy="470" rx="150" ry="26" fill="#fff" opacity=".22"/>', .32)+
       sparkleField(9,'#ec9fb0')+
       '</svg>';
   }
@@ -1087,7 +1148,7 @@ const SCENES = {
  
 /* ══════════ GUION ══════════ */
  
-const beats = [
+const INTRO = [
   /* DORMITORIO */
   {sc:'bedroom', expr:'sleep', narr:true, text: NIGHT
     ? 'Cae la noche despacio. La luz de la luna se cuela por la ventana y baña una bolita naranja que duerme hecha un ovillo.'
@@ -1100,23 +1161,32 @@ const beats = [
   {sc:'bedroom', expr:'thinking', name:'Miki', text:'Cuentan que hay un mensaje secreto, partido en tres fragmentos, escondido en sus tres lugares favoritos...'},
   {sc:'bedroom', expr:'happy', name:'Miki', text:'Si reúno los tres, podré entregarle el mensaje de cumpleaños más bonito de su vida. ¡Misión en marcha!'},
   {sc:'bedroom', expr:'neutral', name:'Miki', choice:{q:'¿Por dónde empezamos la aventura?', opts:[
-    {label:'☕  Por la cafetería', reply:'¡Buena idea! '+(NIGHT?'Nada como el aroma del café, a la hora que sea. ¡Vamos!':'Nada como arrancar el día con olor a café. ¡Vamos!'), expr:'happy'},
-    {label:'📚  Por la biblioteca', reply:'Mmm... aunque pensándolo bien, el aroma del café me llama primero. ¡Empecemos por ahí!', expr:'happy'}
-  ]}},
- 
+    {label:'☕  Por la cafetería', route:'cafe', reply:'¡Buena idea! '+(NIGHT?'Nada como el aroma del café, a la hora que sea. ¡Vamos!':'Nada como arrancar el día con olor a café. ¡Vamos!'), expr:'happy'},
+    {label:'📚  Por la biblioteca', route:'library', reply:'¡Me encanta! Entre libros siempre se esconden los mejores secretos. ¡Vamos!', expr:'happy'}
+  ]}}
+];
+
+/* cada lugar recibe si es la primera parada, para numerar bien su fragmento */
+const cafeBeats = first => [
   /* CAFETERÍA */
   {sc:'cafe', expr:'neutral', narr:true, text:'La cafetería del barrio huele a granos recién tostados y a '+(NIGHT?'noches tranquilas':'mañanas tranquilas')+'. Aquí Alison siempre pide lo mismo.'},
   {sc:'cafe', expr:'excited', name:'Miki', acc:'coffee', text:'¡Ahí está! Una taza recién servida... y mira, hay algo escrito en el vapor.'},
-  {sc:'cafe', expr:'happy', name:'Miki', acc:'coffee', text:'El primer fragmento dice: «Que tus días tengan siempre la calidez de tu café favorito...»', toast:'💌 Fragmento 1 de 3 reunido'},
-  {sc:'cafe', expr:'determined', name:'Miki', text:'¡Una parte lista! Ahora, al lugar donde viven todas las historias.'},
- 
+  {sc:'cafe', expr:'happy', name:'Miki', acc:'coffee', text:(first?'El primer fragmento dice: ':'El segundo fragmento: ')+'«Que tus días tengan siempre la calidez de tu café favorito...»', toast:'💌 Fragmento '+(first?1:2)+' de 3 reunido'},
+  {sc:'cafe', expr:'determined', name:'Miki', text: first
+    ? '¡Una parte lista! Ahora, al lugar donde viven todas las historias.'
+    : '¡Dos de tres! Solo falta el lugar donde Alison brilla más que nadie en el mundo.'}
+];
+const libraryBeats = first => [
   /* BIBLIOTECA */
   {sc:'library', expr:'neutral', narr:true, text:'Estanterías que llegan hasta el techo. Aquí Alison se pierde durante horas, viajando entre mundos de papel.'},
   {sc:'library', expr:'thinking', name:'Miki', acc:'glasses', text:'Un mensaje escondido entre miles de libros... esto requiere toda mi concentración de gato lector.'},
   {sc:'library', expr:'surprised', name:'Miki', acc:'glasses', text:'¡Ahí! Un libro brilla en el estante más alto, como llamándome.', sfx:'✦'},
-  {sc:'library', expr:'happy', name:'Miki', acc:'book', text:'El segundo fragmento: «...y que cada capítulo de este nuevo año te lleve a lugares maravillosos...»', toast:'💌 Fragmento 2 de 3 reunido'},
-  {sc:'library', expr:'excited', name:'Miki', text:'¡Dos de tres! Solo falta el lugar donde Alison brilla más que nadie en el mundo.'},
- 
+  {sc:'library', expr:'happy', name:'Miki', acc:'book', text:(first?'El primer fragmento dice: ':'El segundo fragmento: ')+'«...y que cada capítulo de este nuevo año te lleve a lugares maravillosos...»', toast:'💌 Fragmento '+(first?1:2)+' de 3 reunido'},
+  {sc:'library', expr:'excited', name:'Miki', text: first
+    ? '¡Una parte lista! Ahora, sigamos el aroma de su café favorito.'
+    : '¡Dos de tres! Solo falta el lugar donde Alison brilla más que nadie en el mundo.'}
+];
+const STAGE = [
   /* ESCENARIO */
   {sc:'stage', expr:'neutral', narr:true, text:'Las luces del escenario se encienden. Aquí, bailando K-pop, Alison se transforma en pura energía y luz.'},
   {sc:'stage', expr:'determined', name:'Miki', pose:'dance', acc:'lightstick', text:'El último fragmento no se entrega gratis... ¡aquí hay que ganárselo bailando! Muy bien, a calentar las patitas.'},
@@ -1126,6 +1196,14 @@ const beats = [
   {sc:'stage', expr:'happy', name:'Miki', text:'«...porque cuando tú brillas, iluminas a todos a tu alrededor.»', toast:'💌 Fragmento 3 de 3 reunido'},
   {sc:'stage', expr:'excited', name:'Miki', acc:'letter', text:'¡Los tres fragmentos, completos! Ya puedo unirlos en un solo mensaje. Acompáñame al gran final...', endBtn:true}
 ];
+
+let beats=[], sceneOrder=[];
+function setRoute(first){
+  const lib1 = first==='library';
+  beats = INTRO.concat(lib1 ? libraryBeats(true).concat(cafeBeats(false)) : cafeBeats(true).concat(libraryBeats(false)), STAGE);
+  sceneOrder = ['bedroom'].concat(lib1 ? ['library','cafe'] : ['cafe','library'], 'stage');
+}
+setRoute('cafe');
  
 /* ══════════ MOTOR ══════════ */
  
@@ -1145,7 +1223,6 @@ const choicesEl=document.getElementById('choices');
 const endbtnWrap=document.getElementById('endbtn-wrap');
 const toastEl=document.getElementById('toast');
 const pips=document.querySelectorAll('.pip');
-const sceneOrder=['bedroom','cafe','library','stage'];
  
 /* portada y final: dibujar gatos */
 document.getElementById('title-cat').innerHTML =
@@ -1169,6 +1246,7 @@ function startGame(){
   initAudio();
   document.getElementById('title-screen').style.display='none';
   document.getElementById('vn').style.display='block';
+  document.getElementById('vn').classList.toggle('night', NIGHT);
   idx=0; render(idx);
   document.getElementById('vn').scrollIntoView({behavior:'smooth',block:'center'});
   setTimeout(showPanHint, 1400);   /* solo aparece si la escena está recortada */
@@ -1216,7 +1294,7 @@ function render(i){
   endbtnWrap.classList.remove('show');
   advance_.classList.remove('show');
  
-  typewrite(beat.text, ()=>{
+  typewrite(beat.text || (beat.choice && beat.choice.q) || '', ()=>{
     if(beat.game){ queueRhythm(500); }
     else if(beat.choice){ showChoices(beat.choice); }
     else if(beat.endBtn){ endbtnWrap.classList.add('show'); endLocked=true; }
@@ -1254,7 +1332,6 @@ function showChoices(choice){
   nametag.textContent='Miki';
   dtext.classList.remove('narr');
   dtext.textContent=choice.q;
-  document.getElementById('sr-line').textContent=choice.q;
   choicesEl.innerHTML='';
   choice.opts.forEach(opt=>{
     const b=document.createElement('button');
@@ -1267,6 +1344,7 @@ function showChoices(choice){
  
 function pickChoice(opt){
   awaitChoice=false; buzz(15);
+  if(opt.route) setRoute(opt.route);     /* la decisión cambia el orden de los lugares */
   choicesEl.classList.remove('show'); choicesEl.innerHTML='';
   const cur=beats[idx]||{};
   charLayer.innerHTML = miki(opt.expr||'happy',{acc:cur.acc, pose:cur.pose});
@@ -1280,7 +1358,7 @@ function queueRhythm(ms){
   gameQueued=true;
   setTimeout(startRhythm, ms);
 }
- 
+
 function advance(){
   if(gameActive || gameQueued) return;
   if(typing){ finishTyping(); return; }
@@ -1353,7 +1431,7 @@ function mikiNose(e){
   const el=document.createElement('div');
   el.className='sfx'; el.textContent='♥';
   el.style.left=(45+Math.random()*8)+'%';
-  el.style.top='11%';
+  el.style.bottom='calc(var(--feet) + var(--cat-h) - 6px)';
   el.style.fontSize='clamp(30px,6.5vw,46px)';
   el.style.color='#ec6f8e';
   document.getElementById('paws').appendChild(el);   /* capa frontal (z6), delante del gato */
@@ -1411,6 +1489,12 @@ function fitBg(){
   svg.style.height=(600*s)+'px';
   panLimit=Math.max(0,(800*s-W)/2);
   panX=Math.max(-panLimit, Math.min(panLimit, panX));
+  /* si sobra fondo a lo alto (teléfono horizontal), subirlo hasta que el piso quede bajo Miki */
+  const over=Math.max(0,(600*s-H)/2);
+  const feetY=H-(parseFloat(getComputedStyle(charLayer).bottom)||0);
+  const floorY=H/2+(430-300)*s;
+  const panY=Math.max(-over, Math.min(over, feetY-14-floorY));
+  bgLayer.style.setProperty('--panY', (over>1?panY:0).toFixed(1)+'px');
   applyPan();
 }
 function applyPan(){ bgLayer.style.setProperty('--pan', panX.toFixed(1)+'px'); }
@@ -1672,7 +1756,7 @@ const PATTERNS = {
 };
  
 Object.values(PATTERNS).forEach(p=>p.ev.sort((a,b)=>a.b-b.b));   /* una sola vez */
- 
+
 let music={timer:null, pattern:null, i:0, loop:0, start:0, name:null};
 function voice(t, ev, bpm){
   if(!audioCtx||!masterGain||!soundOn) return;
@@ -1739,7 +1823,7 @@ function startRhythm(){
   layer.classList.add('on');
   document.getElementById('rt-count').textContent='0 / '+RT_TOTAL;
   startMusic('stage', true);          /* realinear la música con el juego */
- 
+
   /* un solo reloj para música, anillos y evaluación: el de audio si está sonando */
   const spb=60/RT_BPM;
   const useAudio = !!(audioCtx && audioCtx.state==='running' && music.name==='stage');
@@ -1771,12 +1855,16 @@ function makeTarget(hitAt, clock){
   t.style.left=x+'%'; t.style.top=y+'%';
   t.style.setProperty('--dur', dur+'ms');
   t.innerHTML='<div class="rt-ring"></div><div class="rt-core">✦</div>';
-  let resolved=false;
+  let resolved=false, warned=false;
   t.addEventListener('pointerdown',(e)=>{
     e.stopPropagation(); e.preventDefault();
     if(resolved) return;
+    const diff=(clock()-hitAt)*1000, off=Math.abs(diff);
+    if(diff<-480){                       /* demasiado pronto: avisa y deja volver a intentar */
+      if(!warned){ warned=true; rtPop(x, y, false, '¡Espera al anillo!'); }
+      return;
+    }
     resolved=true;
-    const off=Math.abs(clock()-hitAt)*1000;
     const perfect = off<210;
     rtHits++; if(perfect) rtPerfects++;
     rtPop(x, y, perfect);
@@ -1796,11 +1884,11 @@ function makeTarget(hitAt, clock){
     rtTally();
   }, dur+340);
 }
-function rtPop(x, y, perfect){
+function rtPop(x, y, perfect, txt){
   const layer=document.getElementById('rhythm');
   const el=document.createElement('div');
   el.className='rt-pop'+(perfect?' perfect':'');
-  el.textContent = perfect ? '¡PERFECTO! ✦' : '¡BIEN!';
+  el.textContent = txt || (perfect ? '¡PERFECTO! ✦' : '¡BIEN!');
   el.style.left=x+'%'; el.style.top=y+'%';
   layer.appendChild(el);
   setTimeout(()=>el.remove(),750);
@@ -1813,7 +1901,8 @@ function rtTally(){
 function endRhythm(){
   gameActive=false;
   document.getElementById('rhythm').classList.remove('on');
-  rhythmStars = rtHits>=RT_TOTAL ? 3 : rtHits>=RT_TOTAL-1 ? 2 : 1;
+  /* 3 estrellas piden precisión, no solo tocar */
+  rhythmStars = (rtHits>=RT_TOTAL && rtPerfects>=RT_TOTAL-1) ? 3 : rtHits>=RT_TOTAL-1 ? 2 : 1;
   showSfx(rhythmStars===3?'¡LEGENDARIO!':rhythmStars===2?'¡INCREÍBLE!':'¡BRAVO!');
   buzz([30,50,80]);
   const msg = rhythmStars===3
